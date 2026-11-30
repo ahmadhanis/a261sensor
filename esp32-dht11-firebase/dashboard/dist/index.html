@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
   <script type="module" src="analytics.js"></script>
+  <script type="module" src="firebase-client.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to dashboard</a>
@@ -53,18 +54,18 @@
       </section>
 
       <section class="card ai-card" id="ai-insights" aria-labelledby="ai-title">
-        <div class="section-heading ai-heading"><div class="ai-title-group"><span class="ai-spark" aria-hidden="true">✧</span><div><h2 id="ai-title">A second look, with Gemini</h2><p>Turn recent readings into a clearer picture.</p></div></div><button class="button" id="analyze-readings" type="button" disabled><span aria-hidden="true">✧</span> Analyze readings</button></div>
-        <div class="ai-scope"><span class="ai-label">SELECTED SNAPSHOT</span><span id="ai-scope">Waiting for saved readings</span><span class="ai-model">Gemini 3.5 Flash-Lite</span></div>
+        <div class="section-heading ai-heading"><div class="ai-title-group"><span class="ai-spark" aria-hidden="true">✧</span><div><h2 id="ai-title">A second look, with local AI</h2><p>Measured trends with a little help from Gemma.</p></div></div><button class="button" id="analyze-readings" type="button" disabled><span aria-hidden="true">✧</span> Analyze readings</button></div>
+        <div class="ai-scope"><span class="ai-label">SELECTED SNAPSHOT</span><span id="ai-scope">Waiting for saved readings</span><span class="ai-model" id="ai-model">gemma3:270m · local</span></div>
         <div class="ai-error" id="ai-error" role="alert" hidden></div>
-        <div class="ai-empty" id="ai-empty"><div><h3>Patterns worth paying attention to.</h3><p id="ai-empty-text">Gemini can summarize temperature and humidity trends, highlight unusual changes, and suggest practical checks.</p></div><div class="ai-topics"><span>Observed trends</span><span>Unusual changes</span><span>Data quality</span></div></div>
+        <div class="ai-empty" id="ai-empty"><div><h3>Patterns worth paying attention to.</h3><p id="ai-empty-text">Review measured temperature and humidity trends, sampling checks, and a short summary from your local Ollama model.</p></div><div class="ai-topics"><span>Measured trends</span><span>Local summary</span><span>Sampling checks</span></div></div>
         <div class="ai-loading" id="ai-loading" role="status" hidden><span class="ai-spinner" aria-hidden="true"></span><div><strong>Reviewing your readings…</strong><p>Looking at measured changes, sampling gaps, and recent trends.</p></div></div>
         <div class="ai-report" id="ai-report" hidden>
-          <div class="ai-summary"><span class="ai-label">THE OVERVIEW</span><p id="ai-summary"></p></div>
-          <div class="ai-trends"><article><h3>Temperature trend</h3><p id="ai-temperature-trend"></p></article><article><h3>Humidity trend</h3><p id="ai-humidity-trend"></p></article></div>
-          <div class="ai-lists"><article><h3>Unusual changes</h3><ul id="ai-anomalies"></ul></article><article><h3>Suggested checks</h3><ul id="ai-recommendations"></ul></article><article><h3>Data notes</h3><ul id="ai-limitations"></ul></article></div>
+          <div class="ai-summary"><span class="ai-label">GEMMA COMMENTARY · VERIFY AGAINST MEASURED VALUES</span><p id="ai-summary"></p></div>
+          <div class="ai-trends"><article><h3>Temperature · measured</h3><p id="ai-temperature-trend"></p></article><article><h3>Humidity · measured</h3><p id="ai-humidity-trend"></p></article></div>
+          <div class="ai-lists"><article><h3>Sampling checks</h3><ul id="ai-anomalies"></ul></article><article><h3>Suggested checks</h3><ul id="ai-recommendations"></ul></article><article><h3>Data notes</h3><ul id="ai-limitations"></ul></article></div>
           <div class="ai-report-meta" id="ai-report-meta"></div>
         </div>
-        <div class="ai-footer"><p id="ai-status" role="status">At least 3 saved readings are needed. Analysis runs only when requested and sends the selected readings to Google Gemini.</p><details class="ai-setup"><summary>Firebase AI setup</summary><p>In <a href="https://console.firebase.google.com/project/ai-projects-abf22/ailogic" target="_blank" rel="noopener noreferrer">your Firebase AI Logic console</a>, complete Get started and select Gemini Developer API. If App Check is enforced, configure the public reCAPTCHA Enterprise site key in <code>firebase-client.js</code>. No separate Gemini API key belongs in this page.</p></details></div>
+        <div class="ai-footer"><p id="ai-status" role="status">Checking local Ollama…</p><details class="ai-setup"><summary>Local AI setup</summary><p>Keep Ollama running with <code>gemma3:270m</code> installed. From this project folder, run <code>node dashboard/server.mjs</code> and open <a href="http://localhost:8080">http://localhost:8080</a>. A static hosted dashboard cannot use the local proxy. No AI API key or Firebase App Check is needed.</p></details><button class="text-button" type="button" id="check-ollama">Check Ollama</button></div>
       </section>
 
       <section class="middle-grid">

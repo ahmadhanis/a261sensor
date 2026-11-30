@@ -1,5 +1,5 @@
-// Firebase web app configuration. Add your Firebase web API key to enable it.
-// This identifies the AI/Analytics app. Sensor data stays in the IoT database.
+// Optional Firebase page Analytics only. Local Ollama does not use this key.
+// Sensor data stays in the IoT database configured in app.js.
 export const firebaseConfig = Object.freeze({
   apiKey: '',
   authDomain: 'ai-projects-abf22.firebaseapp.com',
@@ -10,17 +10,10 @@ export const firebaseConfig = Object.freeze({
   measurementId: 'G-87WJLED12G',
 });
 
-export const AI_CONFIG = Object.freeze({
-  model: 'gemini-3.5-flash-lite',
-  // If App Check is enforced, register your web app and paste its public
-  // reCAPTCHA Enterprise site key here. This is NOT a Gemini API key.
-  appCheckSiteKey: '',
-  analyticsEnabled: true,
-});
+export const ANALYTICS_ENABLED = true;
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.4.0';
 let appPromise;
-let appCheckPromise;
 
 export function isFirebaseConfigured() {
   return typeof firebaseConfig.apiKey === 'string' && firebaseConfig.apiKey.trim().length > 0;
@@ -36,21 +29,10 @@ export function getFirebaseApp() {
   return appPromise;
 }
 
-export async function prepareFirebaseAI() {
-  const app = await getFirebaseApp();
-  if (AI_CONFIG.appCheckSiteKey && !appCheckPromise) {
-    appCheckPromise = import(`${SDK}/firebase-app-check.js`).then(({ initializeAppCheck, ReCaptchaEnterpriseProvider }) => initializeAppCheck(app, {
-      provider: new ReCaptchaEnterpriseProvider(AI_CONFIG.appCheckSiteKey), isTokenAutoRefreshEnabled: true,
-    })).catch((error) => { appCheckPromise = null; throw error; });
-  }
-  if (appCheckPromise) await appCheckPromise;
-  return { app, sdk: await import(`${SDK}/firebase-ai.js`) };
-}
-
 // Analytics is optional: unsupported browsers or blocked trackers must never
-// interrupt live readings, relay control, or Gemini analysis.
+// interrupt live readings, relay control, or local analysis.
 async function initializeAnalytics() {
-  if (!AI_CONFIG.analyticsEnabled || !isFirebaseConfigured()) return;
+  if (!ANALYTICS_ENABLED || !isFirebaseConfigured()) return;
   const { getAnalytics, isSupported } = await import(`${SDK}/firebase-analytics.js`);
   if (await isSupported()) getAnalytics(await getFirebaseApp());
 }

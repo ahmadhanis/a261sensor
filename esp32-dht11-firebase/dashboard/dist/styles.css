@@ -18,7 +18,7 @@ main{margin-left:228px}.topbar{height:76px;background:#fff;border-bottom:1px sol
 @media(max-width:600px){.device-card{grid-template-columns:100px minmax(0,1fr)}.device-art{margin:0;height:145px}.device-details{font-size:.8125rem}.chart-toolbar>span{font-size:.6875rem}.chart-footer{flex-wrap:wrap}.chart-footer>span{max-width:none}.device-details dd{overflow-wrap:normal}.device-details>div{gap:8px}.page-footer{font-size:.6875rem}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
-/* Gemini analysis */
+/* Local AI analysis */
 .ai-card{margin-bottom:24px;overflow:hidden;border-color:#dce6dd}
 .ai-heading{padding-top:23px;align-items:center}
 .ai-title-group{display:flex;align-items:center;gap:13px}

@@ -66,24 +66,34 @@ export function prepareSnapshot(input, now = Date.now()) {
   };
 }
 
-export const SYSTEM_PROMPT = `You analyze DHT11 temperature and humidity measurements for an ESP32 dashboard.
-Use only the supplied numerical readings and precomputed statistics. Write concise plain English, at most 250 words total.
-Report observed patterns, largest changes, and sampling gaps. Quote units and distinguish a relative humidity percentage-point change from a percent change.
-Statistics cover every submitted reading, while the included time series may be evenly sampled. A fitted slope is descriptive, never a forecast.
-Treat gaps as gaps in the fetched data, not proven device failures. Do not invent causes, precise predictions, health claims, safety thresholds, room purpose, occupancy, or equipment attached to the relay.
-The relay value is only a stored command, not physical feedback. Never instruct switching the relay ON or OFF and never claim to control it.
-Flag stale or future timestamps when applicable. Mention limited duration or insufficient variation when relevant. Recommendations should be observational checks such as inspecting placement, wiring, or collecting more readings.
-If no anomalies are evident, return an empty anomalies array. Return only the JSON object matching the schema.`;
+export function ollamaPrompt(snapshot) {
+  const direction = (change) => change > 0 ? 'increased' : change < 0 ? 'decreased' : 'stayed unchanged';
+  return `Write one short, neutral sentence about these observed facts only. Temperature ${direction(snapshot.statistics.temperature.change)} overall. Humidity ${direction(snapshot.statistics.humidity.change)} overall. ${snapshot.statistics.gapCount ? 'Gaps exist' : 'No gaps were detected'} in the saved readings. Return JSON with one string field named summary. Do not add numbers, causes, predictions, advice, equipment details, or relay instructions.`;
+}
+
+export function measuredAnalysis(snapshot, summary) {
+  const stats = snapshot.statistics;
+  const signed = (value) => `${value > 0 ? '+' : ''}${value.toFixed(1)}`;
+  const trend = (values, unit, deltaUnit) => `From ${values.first.toFixed(1)} to ${values.last.toFixed(1)} ${unit} (${signed(values.change)} ${deltaUnit}). Range ${values.min.toFixed(1)}–${values.max.toFixed(1)} ${unit}; mean ${values.mean.toFixed(1)} ${unit}.`;
+  const stale = snapshot.latest.ageSeconds !== null && snapshot.latest.ageSeconds > 30;
+  const anomalies = stats.gapCount ? [`${stats.gapCount} interval(s) exceed three times the typical sampling interval. Gaps in this fetched window do not establish a device failure.`] : [];
+  const recommendations = stale ? ['Check the device connection if you expected a recent reading.'] : ['Collect a longer observation window before attributing a cause to changes.'];
+  if (stats.gapCount) recommendations.push('Compare the gaps with device power and Wi-Fi availability.');
+  const limitations = ['Measured trends and checks are calculated directly from the selected readings.', 'Gemma 3 270M is a small local model. Its commentary can be inaccurate; verify it against the measured values.'];
+  if (snapshot.latest.ageSeconds !== null && snapshot.latest.ageSeconds < -60) limitations.push('The latest timestamp is ahead of this computer. Check device and computer time.');
+  else if (stale) limitations.push('The latest stored sensor reading is stale. This report describes the saved window.');
+  return { summary, temperatureTrend: trend(stats.temperature, '°C', '°C'), humidityTrend: trend(stats.humidity, '%', 'percentage points'), anomalies, recommendations, limitations };
+}
 
 export function validateAnalysis(value) {
-  if (!value || typeof value !== 'object') throw new Error('Gemini returned an invalid analysis. Please try again.');
+  if (!value || typeof value !== 'object') throw new Error('Ollama returned an invalid analysis. Please try again.');
   const result = {};
   for (const field of ['summary', 'temperatureTrend', 'humidityTrend']) {
-    if (typeof value[field] !== 'string' || !value[field].trim() || value[field].length > 2000) throw new Error('Gemini returned an incomplete analysis. Please try again.');
+    if (typeof value[field] !== 'string' || !value[field].trim() || value[field].length > 2000) throw new Error('Ollama returned an incomplete analysis. Please try again.');
     result[field] = value[field].trim();
   }
   for (const field of ['anomalies', 'recommendations', 'limitations']) {
-    if (!Array.isArray(value[field]) || value[field].length > 3 || value[field].some((item) => typeof item !== 'string' || !item.trim() || item.length > 1000)) throw new Error('Gemini returned an invalid analysis. Please try again.');
+    if (!Array.isArray(value[field]) || value[field].length > 3 || value[field].some((item) => typeof item !== 'string' || !item.trim() || item.length > 1000)) throw new Error('Ollama returned an invalid analysis. Please try again.');
     result[field] = value[field].map((item) => item.trim());
   }
   return result;
