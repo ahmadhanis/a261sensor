@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "1076999648996",
+    "firebase_url": "https://iotprojects-62001-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "iotprojects-62001",
+    "storage_bucket": "iotprojects-62001.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1076999648996:android:886cd10075eb9f9a089ef1",
+        "android_client_info": {
+          "package_name": "com.example.mqfirebaseapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBM_EjrQbJe7EBaHKpkBxs378vzMcg9dw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
